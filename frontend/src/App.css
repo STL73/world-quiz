@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+/* Night explorer. Each colour has one meaning: docs/superpowers/specs/2026-11-23-visual-direction-design.md */
+@theme {
+  --color-bg: #0b1424;
+  --color-glow: #173a5e;
+  --color-surface: #0f1d33;
+  --color-ink: #e8f1ff;
+  --color-muted: #8ea3c0;
+  --color-teal: #3ee6c4;
+  --color-coral: #ff7a59;
+  --color-gold: #ffd166;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    min-height: 100dvh;
+    background: var(--color-bg) radial-gradient(circle at 30% 0%, var(--color-glow), var(--color-bg) 60%) fixed;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One focus ring everywhere, shown for the keyboard and not for a tap */
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+  }
+
+  /* Anyone who asks their device for less motion gets none, on every screen */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
