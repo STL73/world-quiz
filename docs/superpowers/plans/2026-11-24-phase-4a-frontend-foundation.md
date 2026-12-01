@@ -747,7 +747,7 @@ function Button({ look = "primary", type = "button", className = "", ...props })
   return (
     <button
       type={type}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${LOOKS[look]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-55 ${LOOKS[look]} ${className}`}
       {...props}
     />
   );
@@ -797,6 +797,9 @@ Run: `npm run lint`
 
 Expected: clean. Tailwind only builds the classes a page uses, so whether `max-w-120`,
 `bg-white/6` and `border-white/14` work is checked in Task 8 Step 6, the first task with a page.
+(Checked early on 2026-12-01: Tailwind v4 scans every source file, imported or not, and the build
+held `max-w-120` as 30rem, `bg-white/6` as `#ffffff0f`, `border-white/14` as `#ffffff24` and
+`aria-invalid:border-coral` on `[aria-invalid=true]`. No fallback is needed.)
 
 - [ ] **Step 5: Explain to Slav**
 
