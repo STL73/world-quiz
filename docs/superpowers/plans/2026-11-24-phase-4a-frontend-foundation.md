@@ -44,6 +44,7 @@ all nine on 2026-11-24.
 | **New:** stars to the next level on home | `lib/levels.js` works out the stars into the level and the stars still needed, a mirror of `scoring.js`'s 100 per level | The spec gives home stars and level; the bar costs one line and 4b's summary reuses it |
 | **New:** routes 4b and 4c fill | Play and Continue go to `/play`, Give up to `/rounds/:id`, and an admin to `/admin`. Until 4b and 4c build them, those show the not-found page | 4a ends with home complete. Its checks read the network panel to prove the requests ran |
 | **New:** same-origin requests | `fetch` without `credentials: "include"` | Vite's proxy in development and Express in production keep one origin, where the browser sends the cookie by default |
+| **Added 2026-12-01:** what the PHP CSS gives | Its reduced-motion rule goes into `App.css` now. Its colours stay out, and gold stays over its champagne `#e8c389`, compared in the browser. Its motion curves and shadows join `@theme` when a task first uses them; its disabled-button style goes into `Button` (Task 7) | One global rule covers screens not yet built. Champagne reads as beige on a small chip and sits closer to coral and muted |
 
 Noted for phase 5, not decided here: helmet's default Content Security Policy allows images only
 from the app itself, so in production the Cloudinary photos (4b onwards) need `img-src` to allow
@@ -425,6 +426,18 @@ Replace `src/App.css` with:
     outline: 2px solid var(--color-teal);
     outline-offset: 2px;
   }
+
+  /* Anyone who asks their device for less motion gets none, on every screen */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 ```
 
@@ -451,8 +464,10 @@ await document.fonts.ready;
 [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family)
 ```
 
-Expected: the setup-check page on the navy background with its glow, and the list includes
-`Inter Variable`. Space Grotesk loads only once a page uses `font-display`, which is Task 8.
+Expected: the list includes `Inter Variable`, and `body` has the navy, the glow and `ink`. Space
+Grotesk loads only once a page uses `font-display`, which is Task 8. The glow isn't visible yet: the
+setup-check page's `<main>` paints `bg-slate-950` over the body until Task 8 replaces it (seen
+2026-12-01).
 
 - [ ] **Step 5: Explain to Slav**
 
