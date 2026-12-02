@@ -1085,8 +1085,10 @@ Start both servers. In the Playwright browser at 360 × 640:
 3. Submit the empty form: messages under Email and Password, each field's border coral
 4. Tab through the form: the teal focus ring on each field and the button
 5. Sign up with name `ab`, email `wq-check-<stamp>@mailinator.com`, password `short`: messages under
-   all three (Arcjet runs after validation, so the email message is the format or the disposable
-   refusal, whichever Arcjet reaches)
+   Player name and Password only. The email is well formed, and a validation failure stops the
+   request before Arcjet sees it. Then send the same email with a valid name and password: Arcjet's
+   disposable refusal appears under Email, and the other two show their hints again
+   *(corrected 2026-12-02: this step first expected messages under all three)*
 6. Sign up with name `Check<stamp>`, `wq-check-<stamp>@outlook.com`, password
    `live-check-password`: the page moves to `/`, which shows the not-found page until Task 9.
    Network panel: `POST /api/v1/auth/sign-up` 201 with `starTokens: 0, level: 1`
