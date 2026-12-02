@@ -45,6 +45,7 @@ all nine on 2026-11-24.
 | **New:** routes 4b and 4c fill | Play and Continue go to `/play`, Give up to `/rounds/:id`, and an admin to `/admin`. Until 4b and 4c build them, those show the not-found page | 4a ends with home complete. Its checks read the network panel to prove the requests ran |
 | **New:** same-origin requests | `fetch` without `credentials: "include"` | Vite's proxy in development and Express in production keep one origin, where the browser sends the cookie by default |
 | **Added 2026-12-01:** what the PHP CSS gives | Its reduced-motion rule goes into `App.css` now. Its colours stay out, and gold stays over its champagne `#e8c389`, compared in the browser. Its motion curves and shadows join `@theme` when a task first uses them; its disabled-button style goes into `Button` (Task 7) | One global rule covers screens not yet built. Champagne reads as beige on a small chip and sits closer to coral and muted |
+| **Added 2026-12-02:** one failure, one message on home | The coral box hides while the round section shows its own failure, and Try again clears it. The round section's message is `role="alert"` too | With the server down, a failed Play and the re-read after it showed the same sentence twice. A screen reader still hears it once |
 
 Noted for phase 5, not decided here: helmet's default Content Security Policy allows images only
 from the app itself, so in production the Cloudinary photos (4b onwards) need `img-src` to allow
@@ -1223,7 +1224,7 @@ function Home({ account, refreshAccount, logout }) {
 
       <section className="mt-10">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted">Explorer</p>
-        <h1 className="mt-1 break-words font-display text-[26px] font-bold">{account.name}</h1>
+        <h1 className="mt-1 wrap-break-word font-display text-[26px] font-bold">{account.name}</h1>
 
         <div className="mt-6 rounded-3xl border border-white/10 bg-surface p-5">
           <div className="flex items-end justify-between">
@@ -1251,7 +1252,8 @@ function Home({ account, refreshAccount, logout }) {
       </section>
 
       <section className="mt-auto pt-10">
-        {message && (
+        {/* When the saved round can't be read either, its own message says the same thing */}
+        {message && !saved.error && (
           <p role="alert" className="mb-4 rounded-xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm text-coral">
             {message}
           </p>
@@ -1261,8 +1263,17 @@ function Home({ account, refreshAccount, logout }) {
 
         {saved.error && (
           <div className="text-center">
-            <p className="text-sm text-muted">{saved.error.message}</p>
-            <Button look="quiet" onClick={saved.retry} className="mt-3">
+            <p role="alert" className="text-sm text-muted">
+              {saved.error.message}
+            </p>
+            <Button
+              look="quiet"
+              onClick={() => {
+                setMessage(null);
+                saved.retry();
+              }}
+              className="mt-3"
+            >
               Try again
             </Button>
           </div>
@@ -1355,15 +1366,18 @@ Both servers running, the Playwright browser at 360 × 640, logged in as Task 8'
 4. Give up, then Keep it: back to Continue and Give up, nothing sent
 5. Give up, then Give up: `POST /rounds/current/abandon` 200, then `/rounds/<id>` shows the
    not-found page (4b builds it). Back to `/`: Play again
-6. On `/`, stop the backend and press Play: the coral box shows the failure (Vite's proxy answers
-   502, so "Something went wrong. Please try again.") and the account stays on screen, because
-   only a 401 logs the tab out
+6. On `/`, stop the backend and press Play: the failure shows once, in the round section with Try
+   again (Vite's proxy answers 502, so "Something went wrong. Please try again."), and the account
+   stays on screen, because only a 401 logs the tab out. Start the backend and press Try again:
+   Play, and no message left over. A 409 (a round started elsewhere) still shows in the coral box
+   *(changed 2026-12-02: the coral box and the round section first both showed the 502)*
 7. With the backend still stopped, reload `/`: `/me` fails with 502, no account is known, so the
    log in page shows. Start the backend again and reload: home is back, still logged in
 8. Log out: `/login`. Then visit `/`: sent to `/login`
-9. Log in as the admin (password from `backend/.env`, `SEED_ADMIN_*`, read by the script, never
-   typed into the chat): sent to `/admin`, the not-found page (4c builds it). Visit `/`: sent back
-   to `/admin`
+9. Slav logs in as the admin in the Playwright window, so the password never passes through the
+   chat: sent to `/admin`, the not-found page (4c builds it). Visit `/`: sent back to `/admin`,
+   with no `/rounds` request sent *(changed 2026-12-02: a script reading `SEED_ADMIN_*` from
+   `backend/.env` into the browser is refused by the permission system)*
 10. At 1280 × 800 as the player: the column about 480px wide, centred, Play at the bottom of the
     column
 11. The longest name, 20 characters: at 360px, set it in the browser with
