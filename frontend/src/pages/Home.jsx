@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut, Star } from "lucide-react";
 import Button from "../components/Button.jsx";
+import LevelBar from "../components/LevelBar.jsx";
 import Screen from "../components/Screen.jsx";
 import { useApi } from "../hooks/useApi.js";
 import { api } from "../lib/api.js";
-import { levelProgress } from "../lib/levels.js";
 
 // The player's start page: their stars and level, and Play, or Continue and Give up for a saved round
 function Home({ account, refreshAccount, logout }) {
@@ -14,7 +14,6 @@ function Home({ account, refreshAccount, logout }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
-  const { needed, percent } = levelProgress(account.starTokens);
   // undefined while loading or after a failure; null when no round is in play
   const round = saved.loading || saved.error ? undefined : saved.payload.data;
 
@@ -76,19 +75,7 @@ function Home({ account, refreshAccount, logout }) {
             </p>
             <p className="font-display text-sm font-bold">Level {account.level}</p>
           </div>
-          <div
-            role="progressbar"
-            aria-label={`Progress to level ${account.level + 1}`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"
-          >
-            <div className="h-full rounded-full bg-teal" style={{ width: `${percent}%` }} />
-          </div>
-          <p className="mt-2 text-sm text-muted">
-            {needed} stars to level {account.level + 1}
-          </p>
+          <LevelBar starTokens={account.starTokens} />
         </div>
       </section>
 
