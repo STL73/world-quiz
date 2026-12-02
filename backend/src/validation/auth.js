@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-// The rules and wording the sign-up and login forms will repeat for quick feedback
+// The rules and wording for sign-up and login. The forms show these messages; the browser doesn't
+// check them again
 
 export const email = z
     .string({ error: 'Enter your email address.' })
