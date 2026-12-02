@@ -4,7 +4,7 @@ import { db } from '../db/index.js';
 import { countries, questions, rounds, roundQuestions, scores } from '../db/schema/index.js';
 import { AppError, isUniqueViolation } from './errors.js';
 import { pickQuestions, shuffleAnswers } from './picking.js';
-import { nextStreak, streakOf, tokensFor } from './scoring.js';
+import { nextStreak, streakOf, tokenParts, tokensFor } from './scoring.js';
 
 const NO_ROUND = 'You have no round in play. Press Play to start one';
 
@@ -157,18 +157,26 @@ export async function roundSummary(userId, roundId) {
         correctCount: rows.filter((row) => row.rq.correct).length,
         total: rows.length,
         tokensEarned: rows.reduce((sum, row) => sum + row.rq.tokensAwarded, 0),
-        questions: rows.map(({ rq, question, country }) => ({
-            position: rq.position,
-            imageUrl: question.imageUrl,
-            text: question.question,
-            country,
-            // Only for answered questions: the others come back as unseen in later rounds
-            correctAnswer: rq.answeredAt ? question[`answer${question.correctAnswer}`] : null,
-            chosenAnswer: rq.chosenAnswer ? question[`answer${rq.chosenAnswer}`] : null,
-            correct: rq.correct,
-            hintUsed: rq.hintUsed,
-            tokensEarned: rq.tokensAwarded,
-        })),
+        questions: rows.map(({ rq, question, country }, index) => {
+            // A right answer earns tokens only the first time, so its tokens mark it
+            const firstTime = rq.correct === true && rq.tokensAwarded > 0;
+            // The streak this answer reached, counted as the answer route counted it
+            const streak = streakOf(rows.slice(0, index + 1).map((row) => row.rq));
+            return {
+                position: rq.position,
+                imageUrl: question.imageUrl,
+                text: question.question,
+                country,
+                // Only for answered questions: the others come back as unseen in later rounds
+                correctAnswer: rq.answeredAt ? question[`answer${question.correctAnswer}`] : null,
+                chosenAnswer: rq.chosenAnswer ? question[`answer${rq.chosenAnswer}`] : null,
+                correct: rq.correct,
+                hintUsed: rq.hintUsed,
+                tokensEarned: rq.tokensAwarded,
+                firstTime,
+                streakBonus: tokenParts({ correct: rq.correct, firstTime, hintUsed: rq.hintUsed, streak }).streakBonus,
+            };
+        }),
     };
 }
 
@@ -193,7 +201,9 @@ export async function answerQuestion(userId, choice) {
     const correct = chosenAnswer === question.correctAnswer;
     const streak = nextStreak(progress(rows).streak, correct);
     const firstTime = correct && !(await answeredRightBefore(userId, question.questionId));
-    const tokens = tokensFor({ correct, firstTime, hintUsed: rq.hintUsed, streak });
+    const facts = { correct, firstTime, hintUsed: rq.hintUsed, streak };
+    const tokens = tokensFor(facts);
+    const { baseTokens, streakBonus } = tokenParts(facts);
 
     // Saves the answer only while the row is unanswered, and with the hint as it was read. A
     // second request waits for the first, then finds nothing to update, so it adds 0 tokens
@@ -232,6 +242,9 @@ export async function answerQuestion(userId, choice) {
         correct,
         correctChoice: rq.answerOrder.indexOf(question.correctAnswer) + 1,
         tokensEarned: tokens,
+        firstTime,
+        baseTokens,
+        streakBonus,
         streak,
         starTokens: added.starTokens,
     };

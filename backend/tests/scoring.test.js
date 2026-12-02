@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { levelFor, nextStreak, streakOf, tokensFor } from '../src/lib/scoring.js';
+import { levelFor, nextStreak, streakOf, tokenParts, tokensFor } from '../src/lib/scoring.js';
 
 // Plays a list of answers the way the answer route does, and adds up the tokens
 function playRound(answers) {
@@ -45,6 +45,16 @@ describe('scoring', () => {
 
     it('scores the best round at 140', () => {
         expect(playRound(Array(10).fill(right))).toBe(140);
+    });
+});
+
+describe('tokenParts', () => {
+    it('splits the tokens into the base and the streak bonus', () => {
+        expect(tokenParts({ ...right, streak: 1 })).toEqual({ baseTokens: 10, streakBonus: 0 });
+        expect(tokenParts({ ...right, streak: 3 })).toEqual({ baseTokens: 10, streakBonus: 5 });
+        expect(tokenParts({ ...right, hintUsed: true, streak: 3 })).toEqual({ baseTokens: 5, streakBonus: 5 });
+        expect(tokenParts({ ...right, firstTime: false, streak: 5 })).toEqual({ baseTokens: 0, streakBonus: 0 });
+        expect(tokenParts({ ...wrong, streak: 0 })).toEqual({ baseTokens: 0, streakBonus: 0 });
     });
 });
 

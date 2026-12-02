@@ -12,12 +12,20 @@ export const nextStreak = (streakBefore, correct) => (correct ? streakBefore + 1
 // The streak at the end of a list of answers, oldest first
 export const streakOf = (answers) => answers.reduce((streak, answer) => nextStreak(streak, answer.correct), 0);
 
-// The tokens one answer earns, `streak` being the streak including this answer
-export function tokensFor({ correct, firstTime, hintUsed, streak }) {
+// Where one answer's tokens come from: the base for a right answer and the streak bonus
+export function tokenParts({ correct, firstTime, hintUsed, streak }) {
     // A repeat earns nothing, bonus included, so replaying known questions can't farm tokens
-    if (!correct || !firstTime) return 0;
-    const base = hintUsed ? HINT_TOKENS : FIRST_TIME_TOKENS;
-    return base + (streak >= STREAK_FROM ? STREAK_BONUS : 0);
+    if (!correct || !firstTime) return { baseTokens: 0, streakBonus: 0 };
+    return {
+        baseTokens: hintUsed ? HINT_TOKENS : FIRST_TIME_TOKENS,
+        streakBonus: streak >= STREAK_FROM ? STREAK_BONUS : 0,
+    };
+}
+
+// The tokens one answer earns, `streak` being the streak including this answer
+export function tokensFor(answer) {
+    const { baseTokens, streakBonus } = tokenParts(answer);
+    return baseTokens + streakBonus;
 }
 
 // The level a number of tokens reaches: 0 to 99 is level 1, 100 to 199 level 2

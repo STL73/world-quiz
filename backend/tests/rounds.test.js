@@ -288,6 +288,21 @@ describe('answering', () => {
         expect(res.body.data).toMatchObject({ correct: true, tokensEarned: 5, streak: 1 });
     });
 
+    it('says where each answer\'s tokens came from', async () => {
+        const player = await newPlayer();
+        await player.agent.post(ROUNDS);
+        await answer(player);
+        await answer(player);
+        await player.agent.post(HINT);
+        const third = await answer(player);
+        expect(third.body.data).toMatchObject({
+            correct: true, firstTime: true, baseTokens: 5, streakBonus: 5, tokensEarned: 10, streak: 3,
+        });
+
+        const wrong = await answer(player, false);
+        expect(wrong.body.data).toMatchObject({ correct: false, firstTime: false, baseTokens: 0, streakBonus: 0 });
+    });
+
     it('puts unseen questions in the next round and pays nothing for repeats', async () => {
         const player = await newPlayer();
         await player.agent.post(ROUNDS);
@@ -307,6 +322,7 @@ describe('answering', () => {
             const res = await answer(player);
             // Unseen questions pay; repeats pay nothing, streak bonus included
             expect(res.body.data.tokensEarned > 0).toBe(!seen.has(rq.questionId));
+            expect(res.body.data.firstTime).toBe(!seen.has(rq.questionId));
         }
         // 12 questions, 10 seen: the 2 unseen must be in the second round
         expect(secondRound.filter((id) => !seen.has(id))).toHaveLength(QUESTION_COUNT - 10);
@@ -380,6 +396,26 @@ describe('a round\'s results', () => {
 
         const inPlay = (await player.agent.post(ROUNDS)).body.data.roundId;
         expect((await player.agent.get(`${ROUNDS}/${inPlay}`)).status).toBe(404);
+    });
+
+    it('says where each question\'s tokens came from', async () => {
+        const player = await newPlayer();
+        await player.agent.post(ROUNDS);
+        await answer(player);
+        await answer(player);
+        await player.agent.post(HINT);
+        await answer(player);
+        await answer(player, false);
+        const { questions: played } = (await player.agent.post(ABANDON)).body.data;
+
+        expect(played.slice(0, 4)).toMatchObject([
+            { correct: true, firstTime: true, hintUsed: false, streakBonus: 0, tokensEarned: 10 },
+            { correct: true, firstTime: true, hintUsed: false, streakBonus: 0, tokensEarned: 10 },
+            { correct: true, firstTime: true, hintUsed: true, streakBonus: 5, tokensEarned: 10 },
+            { correct: false, firstTime: false, streakBonus: 0, tokensEarned: 0 },
+        ]);
+        // Opened, never answered: the round was given up on it
+        expect(played[4]).toMatchObject({ correct: null, firstTime: false, streakBonus: 0 });
     });
 
     it('refuses an id that isn\'t a number', async () => {
