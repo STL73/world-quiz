@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import Button from "./Button.jsx";
 
 // The labels under the headline. Every figure is a field of the answer response
@@ -20,8 +20,15 @@ function ResultPanel({ result, answers, busy, onNext }) {
         role="status"
         className={`flex flex-col gap-1.5 rounded-2xl border p-3.5 ${result.correct ? "border-teal bg-teal/12" : "border-coral bg-coral/12"}`}
       >
-        <p className={`font-display text-[26px] font-bold ${result.correct ? "text-teal" : "text-coral"}`}>
-          {result.correct ? "✓ Correct!" : "✕ Not this time"}
+        <p
+          className={`flex items-center gap-2 font-display text-[26px] font-bold ${result.correct ? "text-teal" : "text-coral"}`}
+        >
+          {result.correct ? (
+            <Check className="size-7" strokeWidth={3} aria-hidden="true" />
+          ) : (
+            <X className="size-7" strokeWidth={3} aria-hidden="true" />
+          )}
+          {result.correct ? "Correct!" : "Not this time"}
         </p>
         <p>
           {!result.correct && `You picked ${answers[result.choice - 1]}. `}

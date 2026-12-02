@@ -20,7 +20,8 @@ function PlayHeader({ position, total, starTokens, streak }) {
           {twoDigits(position)} / {twoDigits(total)}
         </p>
       </div>
-      <p className="flex items-center gap-3">
+      {/* The pill keeps the figures readable over a bright photo */}
+      <p className="flex h-9 items-center gap-3 rounded-full bg-bg/60 px-3">
         <span className="flex items-center gap-1 text-teal">
           <Star className="size-4 fill-teal" aria-hidden="true" />
           {starTokens}
