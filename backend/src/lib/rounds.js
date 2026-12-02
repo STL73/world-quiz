@@ -1,5 +1,6 @@
 import { and, asc, eq, isNull, ne, notExists, sql } from 'drizzle-orm';
 
+import { questionThumbnailUrl } from '../config/cloudinary.js';
 import { db } from '../db/index.js';
 import { countries, questions, rounds, roundQuestions, scores } from '../db/schema/index.js';
 import { AppError, isUniqueViolation } from './errors.js';
@@ -165,6 +166,7 @@ export async function roundSummary(userId, roundId) {
             return {
                 position: rq.position,
                 imageUrl: question.imageUrl,
+                thumbnailUrl: questionThumbnailUrl(question.cloudinaryId),
                 text: question.question,
                 country,
                 // Only for answered questions: the others come back as unseen in later rounds

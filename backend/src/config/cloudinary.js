@@ -22,4 +22,16 @@ export function questionImageUrl({ public_id: publicId, version }) {
     return cloudinary.url(publicId, { version, fetch_format: 'auto', quality: 'auto', urlAnalytics: false });
 }
 
+// A 96px square of a question's photo for lists, about 1.5 KB where the full photo is about 285 KB
+export function questionThumbnailUrl(publicId) {
+    return cloudinary.url(publicId, {
+        width: 96,
+        height: 96,
+        crop: 'fill',
+        fetch_format: 'auto',
+        quality: 'auto',
+        urlAnalytics: false,
+    });
+}
+
 export { cloudinary };

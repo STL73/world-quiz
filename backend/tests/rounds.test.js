@@ -416,6 +416,9 @@ describe('a round\'s results', () => {
         ]);
         // Opened, never answered: the round was given up on it
         expect(played[4]).toMatchObject({ correct: null, firstTime: false, streakBonus: 0 });
+        // The test questions' Cloudinary name is CLOUDINARY_ID. With no folder in it, the SDK adds
+        // no v1 (checked 2026-12-02), unlike the real names
+        expect(played[0].thumbnailUrl).toMatch(/\/image\/upload\/c_fill,f_auto,h_96,q_auto,w_96\/rounds-test$/);
     });
 
     it('refuses an id that isn\'t a number', async () => {
