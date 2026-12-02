@@ -11,24 +11,35 @@
 
 ```text
 frontend/
-├── index.html          page shell; React mounts into #root
-├── vite.config.js      React + Tailwind plugins; /api proxied to the backend
+├── index.html            page shell; React mounts into #root
+├── vite.config.js        React + Tailwind plugins; /api proxied to the backend
 └── src/
-    ├── main.jsx        mounts <App /> inside StrictMode and BrowserRouter
-    ├── App.jsx         setup-check page until the real pages arrive
-    └── App.css         @import "tailwindcss"; design tokens go here
+    ├── main.jsx          mounts <App /> inside StrictMode and BrowserRouter; loads the fonts
+    ├── App.jsx           the routes and the account they share
+    ├── App.css           @import "tailwindcss"; the tokens under @theme
+    ├── lib/              api.js (api, ApiError, fieldErrors), roles.js, levels.js
+    ├── hooks/            useApi.js, useAccount.js
+    ├── components/       Screen, Button, FormField, AuthCard, GuestOnly, RequireRole
+    └── pages/            Login, SignUp, Home, NotFound
 ```
 
 ## Styling
 
-- Tailwind v4 has no config file: design tokens are defined with `@theme` in `App.css`
-- The visual direction is chosen in phase 3. Until then, no tokens and no shared classes
+- Tailwind v4 has no config file: the tokens are `@theme` in `App.css`, from
+  `docs/superpowers/specs/2026-11-23-visual-direction-design.md`. Each colour has one meaning:
+  teal right and the main action, coral wrong and destructive, gold the streak and level up.
+  The text colour is `ink`
+- Space Grotesk (`font-display`) for headings and figures, Inter (the default) for the rest,
+  both from `@fontsource-variable`
+- Play screens sit in `Screen`, a column about 480px wide on anything wider than a phone
 
 ## Talking to the API
 
 - Relative URLs only (`/api/v1/...`): Vite proxies them in development, and Express serves the app
   from the same origin in production
 - Read `error.message` from failed responses; the API always uses `{ error: { message } }`
+- Every request goes through `api()` in `lib/api.js`; GETs a page shows go through `useApi`. The
+  account lives in `useAccount`, called once in `App.jsx`
 
 ## Commands
 

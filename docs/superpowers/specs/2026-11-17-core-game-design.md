@@ -166,7 +166,9 @@ This replaces the rebuild spec's phase table.
 | 2b | Core game (this spec) | 4–6 |
 | 2c | Admin: questions with photo upload, hiding and preview; listing and deleting players | 3–5 |
 | 3 | Visual direction: HTML previews, Slav chooses | 1–2 |
-| 4 | React frontend for 2a–2c | 8–12 |
+| 4a | React frontend: foundation, log in, sign up, home | 3–4 |
+| 4b | React frontend: the question, result and round summary | 3–4 |
+| 4c | React frontend: the admin screens | 2–4 |
 | 5 | Deploy to Railway: first live URL | 2–3 |
 | 6 | Cutover: remove PHP `src/`, with approval | 1 |
 | 7 | Leaderboard | 1–2 |
@@ -183,6 +185,9 @@ questions are too few to make either worthwhile.
 
 Admin image upload, phase 8 until 2026-11-23, moved into 2c, and the phases after it moved up one
 (`2026-11-23-phase-2c-admin.md`).
+
+Phase 4 was split into 4a to 4c on 2026-11-24, each with its own plan
+(`2026-11-24-phase-4a-frontend-foundation.md`).
 
 ## Ideas kept for later phases
 
