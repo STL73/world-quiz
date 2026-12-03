@@ -6,6 +6,7 @@ import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Play from "./pages/Play.jsx";
+import RoundSummary from "./pages/RoundSummary.jsx";
 import SignUp from "./pages/SignUp.jsx";
 import "./App.css";
 
@@ -25,6 +26,7 @@ function App() {
       <Route element={<RequireRole account={account} role="user" />}>
         <Route path="/" element={<Home account={account} refreshAccount={refreshAccount} logout={logout} />} />
         <Route path="/play" element={<Play account={account} />} />
+        <Route path="/rounds/:id" element={<RoundSummary account={account} refreshAccount={refreshAccount} />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

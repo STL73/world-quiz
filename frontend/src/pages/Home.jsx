@@ -45,7 +45,7 @@ function Home({ account, refreshAccount, logout }) {
   const giveUp = () =>
     run(async () => {
       const { data } = await api("/rounds/current/abandon", { method: "POST" });
-      navigate(`/rounds/${data.roundId}`);
+      navigate(`/rounds/${data.roundId}`, { state: { starTokens: account.starTokens } });
     });
 
   return (

@@ -997,6 +997,7 @@ export function outcomeOf({ correct, hintUsed }) {
 - [ ] **Step 2: Write `components/RoundSquares.jsx`, then explain and wait**
 
 ```jsx
+import { X } from "lucide-react";
 import { outcomeOf } from "../lib/outcomes.js";
 
 const SQUARES = {
@@ -1027,7 +1028,11 @@ function RoundSquares({ questions }) {
             key={index}
             className={`grid h-8 flex-1 place-items-center rounded-lg font-display text-[13px] font-bold ${SQUARES[outcome]}`}
           >
-            <span aria-hidden="true">{outcome === "wrong" ? "✕" : index + 1}</span>
+            {outcome === "wrong" ? (
+              <X className="size-3.5" strokeWidth={3} aria-hidden="true" />
+            ) : (
+              <span aria-hidden="true">{index + 1}</span>
+            )}
             <span className="sr-only">
               Question {index + 1}: {NAMES[outcome]}
             </span>
@@ -1052,6 +1057,7 @@ export default RoundSquares;
 - [ ] **Step 3: Write `components/ReviewList.jsx`, then explain and wait**
 
 ```jsx
+import { X } from "lucide-react";
 import { outcomeOf } from "../lib/outcomes.js";
 
 // A row's second line: what was picked if wrong, otherwise the country and why it earned what it did
@@ -1093,9 +1099,11 @@ function ReviewList({ questions }) {
               <p className="text-sm font-semibold">{question.correctAnswer ?? question.text}</p>
               <p className="truncate text-xs text-muted">{reasonFor(question)}</p>
             </div>
-            <p className={`w-10 text-right font-display text-sm font-bold ${POINTS[outcome]}`}>
-              {outcome === "wrong" && "✕"}
-              {outcome === "unanswered" && "–"}
+            <p
+              className={`flex w-10 justify-end font-display text-sm font-bold ${POINTS[outcome]}`}
+            >
+              {outcome === "wrong" && <X className="size-4" strokeWidth={3} aria-hidden="true" />}
+              {outcome === "unanswered" && <span aria-hidden="true">–</span>}
               {(outcome === "right" || outcome === "hint") && `+${question.tokensEarned}`}
             </p>
           </li>
@@ -1205,7 +1213,11 @@ function RoundSummary({ account, refreshAccount }) {
             Level {level}
             {levelUp && <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-bg">Level up!</span>}
           </p>
-          <p className="text-muted">{starTokens} ★</p>
+          <p className="flex items-center gap-1 text-muted">
+            {starTokens}
+            <Star className="size-3.5 fill-current" aria-hidden="true" />
+            <span className="sr-only">stars</span>
+          </p>
         </div>
         <LevelBar starTokens={starTokens} />
       </div>
