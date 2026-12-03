@@ -124,6 +124,10 @@ Every route needs a logged-in user with the `user` role. Admins get 403.
 | `POST /api/v1/rounds/current/abandon` | Marks the round abandoned; earned tokens stay | 200; 404 if none |
 | `GET /api/v1/rounds/:id` | A finished or abandoned round's results | 200; 404, also for another player's round |
 
+Added 2026-12-02 for the result panel and the round summary: the answer also returns `firstTime`,
+`baseTokens` and `streakBonus`, and each summary question `firstTime`, `streakBonus` and
+`thumbnailUrl` (`2026-12-02-phase-4b-play-screens.md`).
+
 The answer route always applies to the current position, so the browser never says which
 question it is answering. An answer is saved only while `answered_at` is still empty, so a double
 click earns once and the second request gets 409. Two Play clicks at once hit the partial UNIQUE

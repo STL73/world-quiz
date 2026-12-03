@@ -17,10 +17,11 @@ frontend/
     ├── main.jsx          mounts <App /> inside StrictMode and BrowserRouter; loads the fonts
     ├── App.jsx           the routes and the account they share
     ├── App.css           @import "tailwindcss"; the tokens under @theme
-    ├── lib/              api.js (api, ApiError, fieldErrors), roles.js, levels.js
+    ├── lib/              api.js (api, ApiError, fieldErrors), roles.js, levels.js, outcomes.js
     ├── hooks/            useApi.js, useAccount.js
-    ├── components/       Screen, Button, FormField, AuthCard, GuestOnly, RequireRole
-    └── pages/            Login, SignUp, Home, NotFound
+    ├── components/       Screen, Button, FormField, AuthCard, GuestOnly, RequireRole, LevelBar,
+    │                     PlayHeader, QuestionPanel, ResultPanel, RoundSquares, ReviewList
+    └── pages/            Login, SignUp, Home, Play, RoundSummary, NotFound
 ```
 
 ## Styling
@@ -32,6 +33,11 @@ frontend/
 - Space Grotesk (`font-display`) for headings and figures, Inter (the default) for the rest,
   both from `@fontsource-variable`
 - Play screens sit in `Screen`, a column about 480px wide on anything wider than a phone
+- The play screen leaves `Screen` for its own column, so the photo can run edge to edge; it is
+  `h-dvh`, and the photo shrinks before the sheet does
+- Marks are lucide icons, not characters (✓ ✕ ★): Space Grotesk draws ✓ as √, and a screen reader
+  names a character aloud. An icon is `aria-hidden`, with `sr-only` words where the meaning needs
+  saying
 
 ## Talking to the API
 

@@ -50,7 +50,10 @@ Middleware registered after a router never runs for that router's routes.
   answer is a button (`{ choice: 1-3 }`); the server maps it through the round's `answer_order`.
   A question must be opened with `GET /current` before it can be answered or hinted (409 if not).
   `GET /saved` says whether a round is in play without opening a question, for the home screen;
-  `GET /current` opens it
+  `GET /current` opens it. An answer answers `{ correct, correctChoice, tokensEarned, firstTime,
+  baseTokens, streakBonus, streak, starTokens }`, and `summary` with the last one. Each summary
+  question carries `firstTime`, `streakBonus` and a 96px `thumbnailUrl`; the split comes from
+  `tokenParts` in `scoring.js`, so the frontend never works tokens out
 - **Lists** take `?page=` (from 1), `?limit=` (1 to 100, default 20) and `?search=`, checked by
   `listQuerySchema`; `%` and `_` in a search match only themselves (`containsPattern`)
 - **Photos:** the question form is `multipart/form-data` with one `photo` file (JPEG, PNG or WebP,
